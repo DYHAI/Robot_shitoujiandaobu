@@ -1,0 +1,64 @@
+{
+  "skill": "q1-face-rock-paper-scissors",
+  "description": "Two Q1 robots stand stably while random rock-paper-scissors choices are presented only on their face displays.",
+  "seed": 2000,
+  "rounds": [
+    {
+      "index": 0,
+      "gesture_a": "paper",
+      "gesture_b": "rock",
+      "winner": "a",
+      "outcome_a": "win",
+      "outcome_b": "lose"
+    },
+    {
+      "index": 1,
+      "gesture_a": "rock",
+      "gesture_b": "paper",
+      "winner": "b",
+      "outcome_a": "lose",
+      "outcome_b": "win"
+    },
+    {
+      "index": 2,
+      "gesture_a": "scissors",
+      "gesture_b": "scissors",
+      "winner": "draw",
+      "outcome_a": "draw",
+      "outcome_b": "draw"
+    }
+  ],
+  "score": {
+    "q1_a": 1,
+    "q1_b": 1
+  },
+  "voice": "assets/audio/shi_tou_jian_dao_bu.wav",
+  "voice_offsets_s": [
+    1.0,
+    6.35,
+    11.7
+  ],
+  "face_assets": [
+    "ready.png",
+    "rock.png",
+    "scissors.png",
+    "paper.png",
+    "thinking.png",
+    "win.png",
+    "lose.png",
+    "draw.png"
+  ],
+  "video": {
+    "path": "media/videos/q1_shitoujiandaobu_demo.mp4",
+    "duration_s": 19.049999999999997,
+    "frames": 952,
+    "fps": 50,
+    "width": 1280,
+    "height": 720,
+    "audio": "Chinese Xiaoxiao voice; no background music"
+  },
+  "robot_body": {
+    "control": "fixed 22-DoF HOME standing pose",
+    "reason": "This skill intentionally uses only the face displays."
+  }
+}
