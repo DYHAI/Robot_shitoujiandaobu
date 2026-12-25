@@ -1,0 +1,25 @@
+{
+  "task": "q1_face_only_shitoujiandaobu",
+  "video": "/home/ding/main/Program/Robot_skill_FaceShitoujiandaobu/media/videos/q1_face_rps_demo.mp4",
+  "duration_s": 16.32,
+  "rounds": 4,
+  "audio": "/home/ding/main/Program/Robot_skill_FaceShitoujiandaobu/assets/audio/shi_tou_jian_dao_bu.wav",
+  "audio_starts_s": [
+    0.0,
+    4.08,
+    8.16,
+    12.239999999999998
+  ],
+  "demo_outcomes": [
+    "rock",
+    "scissors",
+    "paper",
+    "rock"
+  ],
+  "face_videos": {
+    "announcement": "/home/ding/main/Program/Robot_skill_FaceShitoujiandaobu/assets/faces/videos/announcement.mp4",
+    "rock": "/home/ding/main/Program/Robot_skill_FaceShitoujiandaobu/assets/faces/videos/rock.mp4",
+    "scissors": "/home/ding/main/Program/Robot_skill_FaceShitoujiandaobu/assets/faces/videos/scissors.mp4",
+    "paper": "/home/ding/main/Program/Robot_skill_FaceShitoujiandaobu/assets/faces/videos/paper.mp4"
+  }
+}

@@ -1,0 +1,7 @@
+name: robot_skill_face_shitoujiandaobu
+package_name: robot_skill_face_shitoujiandaobu
+version: 1.0.0
+author: primebot_dev
+robot_model: q1
+sdk_version: v1.0.0
+description: Q1 纯脸部石头剪刀布：同步视频语音播报，随机显示石头剪刀布结果

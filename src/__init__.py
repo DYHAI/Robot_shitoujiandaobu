@@ -1,4 +1,1 @@
-from pathlib import Path
-
-
-SRC_PATH: Path = Path(__file__).resolve().parent
+"""Face-only rock-paper-scissors game package."""

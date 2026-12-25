@@ -1,0 +1,305 @@
+"""Render a three-round face-only rock-paper-scissors demo with voice."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import imageio.v2 as imageio
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+  sys.path.insert(0, str(ROOT))
+
+from src.rps_game import FaceRockPaperScissors, RpsGameConfig
+
+
+FFMPEG = (
+  "/home/ding/.local/bin/ffmpeg"
+  if Path("/home/ding/.local/bin/ffmpeg").exists()
+  else "ffmpeg"
+)
+
+
+def parse_args() -> argparse.Namespace:
+  parser = argparse.ArgumentParser(
+    description="Render the Q1 face-only rock-paper-scissors demo."
+  )
+  parser.add_argument("--width", type=int, default=1280)
+  parser.add_argument("--height", type=int, default=720)
+  parser.add_argument("--fps", type=int, default=25)
+  parser.add_argument(
+    "--output",
+    type=Path,
+    default=ROOT / "media" / "videos" / "q1_face_rps_demo.mp4",
+  )
+  parser.add_argument(
+    "--preview",
+    type=Path,
+    default=ROOT / "docs" / "images" / "q1_face_rps_preview.jpg",
+  )
+  return parser.parse_args()
+
+
+def load_frames(path: Path) -> list[np.ndarray]:
+  reader = imageio.get_reader(path)
+  try:
+    return [np.asarray(frame) for frame in reader]
+  finally:
+    reader.close()
+
+
+def stage_background(width: int, height: int) -> Image.Image:
+  y, x = np.mgrid[0:height, 0:width].astype(np.float32)
+  x /= max(width - 1, 1)
+  y /= max(height - 1, 1)
+  array = np.zeros((height, width, 3), dtype=np.float32)
+  array[:] = (4.0, 8.0, 16.0)
+  glow = np.exp(-(((x - 0.5) / 0.42) ** 2 + ((y - 0.5) / 0.48) ** 2))
+  array += glow[..., None] * np.asarray([16.0, 42.0, 74.0], dtype=np.float32)
+  return Image.fromarray(array.astype(np.uint8), mode="RGB").convert("RGBA")
+
+
+def compose_stage(
+  face: np.ndarray,
+  background: Image.Image,
+) -> np.ndarray:
+  width, height = background.size
+  screen_w = int(width * 0.66)
+  screen_h = int(screen_w * 3.0 / 5.0)
+  x = (width - screen_w) // 2
+  y = (height - screen_h) // 2
+  canvas = background.copy()
+  shadow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+  ImageDraw.Draw(shadow).rounded_rectangle(
+    (x - 14, y + 10, x + screen_w + 18, y + screen_h + 30),
+    radius=34,
+    fill=(0, 0, 0, 210),
+  )
+  shadow = shadow.filter(ImageFilter.GaussianBlur(24))
+  canvas = Image.alpha_composite(canvas, shadow)
+  screen = Image.fromarray(face).resize(
+    (screen_w, screen_h),
+    Image.Resampling.LANCZOS,
+  ).convert("RGBA")
+  mask = Image.new("L", (screen_w, screen_h), 0)
+  ImageDraw.Draw(mask).rounded_rectangle(
+    (0, 0, screen_w - 1, screen_h - 1),
+    radius=24,
+    fill=255,
+  )
+  screen.putalpha(mask)
+  canvas.alpha_composite(screen, (x, y))
+  draw = ImageDraw.Draw(canvas)
+  draw.rounded_rectangle(
+    (x - 4, y - 4, x + screen_w + 3, y + screen_h + 3),
+    radius=28,
+    outline=(105, 180, 235, 205),
+    width=5,
+  )
+  return np.asarray(canvas.convert("RGB"), dtype=np.uint8)
+
+
+def mix_audio(
+  silent: Path,
+  output: Path,
+  audio: Path,
+  starts_s: list[float],
+  duration_s: float,
+) -> None:
+  inputs = ["-i", str(silent)]
+  chains = []
+  for index, start_s in enumerate(starts_s, start=1):
+    inputs.extend(["-i", str(audio)])
+    delay_ms = int(round(start_s * 1000.0))
+    chains.append(
+      f"[{index}:a]adelay={delay_ms}|{delay_ms},volume=1.2[a{index}]"
+    )
+  mix = "".join(f"[a{index}]" for index in range(1, len(starts_s) + 1))
+  chains.append(
+    f"{mix}amix=inputs={len(starts_s)}:duration=longest:normalize=0,"
+    f"alimiter=limit=0.95,apad=whole_dur={duration_s:.6f},"
+    f"atrim=0:{duration_s:.6f}[aout]"
+  )
+  subprocess.run(
+    [
+      FFMPEG,
+      "-y",
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      *inputs,
+      "-filter_complex",
+      ";".join(chains),
+      "-map",
+      "0:v:0",
+      "-map",
+      "[aout]",
+      "-c:v",
+      "copy",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "192k",
+      "-movflags",
+      "+faststart",
+      str(output),
+    ],
+    check=True,
+  )
+
+
+def save_preview(
+  announcement_frame: np.ndarray,
+  outcome_frames: list[np.ndarray],
+  output: Path,
+) -> None:
+  frames = [announcement_frame, *outcome_frames]
+  tile_w, tile_h = 640, 360
+  sheet = Image.new("RGB", (tile_w * 2, tile_h * 2), (3, 7, 13))
+  for index, frame in enumerate(frames):
+    image = Image.fromarray(frame).resize(
+      (tile_w, tile_h),
+      Image.Resampling.LANCZOS,
+    )
+    sheet.paste(image, ((index % 2) * tile_w, (index // 2) * tile_h))
+  output.parent.mkdir(parents=True, exist_ok=True)
+  sheet.save(output, quality=94)
+
+
+def main() -> None:
+  args = parse_args()
+  config_raw = json.loads(
+    (
+      ROOT / "deploy" / "rpk" / "config" / "game.json"
+    ).read_text(encoding="utf-8")
+  )
+  rounds = int(config_raw["rounds"])
+  video_dir = ROOT / "assets" / "faces" / "videos"
+  audio_path = ROOT / "assets" / "audio" / "shi_tou_jian_dao_bu.wav"
+  face_videos = {
+    key: load_frames(video_dir / f"{key}.mp4")
+    for key in ("announcement", "rock", "scissors", "paper")
+  }
+  game = FaceRockPaperScissors(
+    RpsGameConfig(
+      rounds=rounds,
+      announcement_duration_s=float(
+        config_raw["announcement_duration_s"]
+      ),
+      result_hold_s=float(config_raw["result_hold_s"]),
+      outcomes=tuple(config_raw["outcomes"]),
+    ),
+    forced_outcomes=("rock", "scissors", "paper", "rock")[:rounds],
+  )
+  background = stage_background(args.width, args.height)
+  tick = game.start(0.0)
+  now_s = 0.0
+  total_frames = int(
+    round(
+      rounds
+      * (
+        game.config.announcement_duration_s
+        + game.config.result_hold_s
+      )
+      * args.fps
+    )
+  )
+  audio_starts_s: list[float] = []
+  preview_outcomes: list[np.ndarray] = []
+  preview_announcement: np.ndarray | None = None
+  current_frames: list[np.ndarray] = []
+  current_start_s = 0.0
+  current_key = ""
+
+  def activate(event) -> None:
+    nonlocal current_frames, current_start_s, current_key
+    current_key = event.face_key
+    current_frames = face_videos[current_key]
+    current_start_s = event.time_s
+    if event.kind == "announce":
+      audio_starts_s.append(event.time_s)
+
+  for event in tick.events:
+    activate(event)
+
+  output_dir = args.output
+  output_dir.parent.mkdir(parents=True, exist_ok=True)
+  with tempfile.TemporaryDirectory(prefix="q1_face_rps_") as tmp:
+    silent_path = Path(tmp) / "silent.mp4"
+    writer = imageio.get_writer(
+      silent_path,
+      fps=args.fps,
+      codec="libx264",
+      quality=8,
+      macro_block_size=1,
+    )
+    try:
+      for frame_index in range(total_frames):
+        now_s = frame_index / args.fps
+        tick = game.tick(now_s)
+        for event in tick.events:
+          activate(event)
+        local = int(round((now_s - current_start_s) * args.fps))
+        local = min(max(local, 0), len(current_frames) - 1)
+        raw_face = current_frames[local]
+        frame = compose_stage(raw_face, background)
+        writer.append_data(frame)
+        if current_key == "announcement" and local == int(
+          len(current_frames) * 0.82
+        ):
+          preview_announcement = raw_face.copy()
+        if current_key in ("rock", "scissors", "paper") and local == len(
+          current_frames
+        ) // 2:
+          preview_outcomes.append(raw_face.copy())
+    finally:
+      writer.close()
+
+    duration_s = total_frames / args.fps
+    mix_audio(
+      silent_path,
+      output_dir,
+      audio_path,
+      audio_starts_s,
+      duration_s,
+    )
+
+  outcome_unique = []
+  for frame in preview_outcomes:
+    if len(outcome_unique) == 0 or not np.array_equal(frame, outcome_unique[-1]):
+      outcome_unique.append(frame)
+  if preview_announcement is None:
+    raise RuntimeError("Announcement preview frame was not captured")
+  save_preview(preview_announcement, outcome_unique[:3], args.preview)
+  manifest = {
+    "task": "q1_face_only_shitoujiandaobu",
+    "video": str(output_dir),
+    "duration_s": total_frames / args.fps,
+    "rounds": rounds,
+    "audio": str(audio_path),
+    "audio_starts_s": audio_starts_s,
+    "demo_outcomes": ["rock", "scissors", "paper", "rock"][:rounds],
+    "face_videos": {
+      key: str(video_dir / f"{key}.mp4")
+      for key in ("announcement", "rock", "scissors", "paper")
+    },
+  }
+  output_dir.with_suffix(".json").write_text(
+    json.dumps(manifest, indent=2, ensure_ascii=False),
+    encoding="utf-8",
+  )
+  print(f"[INFO] Demo video: {output_dir}")
+  print(f"[INFO] Preview: {args.preview}")
+
+
+if __name__ == "__main__":
+  main()
