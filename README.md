@@ -2,10 +2,10 @@
 
 启元 Q1 **纯脸部**石头剪刀布技能。机器人只使用脸部 800×480 屏幕和中文语音，不控制手臂或腿部动作。
 
-![Q1 脸部石头剪刀布预览](docs/images/q1_face_rps_preview.jpg)
+![Q1 脸部石头剪刀布预览](docs/images/q1_face_rps_5rounds_preview.jpg)
 
-**▶ 播放 4 回合完整演示：**
-[q1_face_rps_demo.mp4](media/videos/q1_face_rps_demo.mp4)
+**▶ 播放 5 回合完整演示：**
+[q1_face_rps_5rounds.mp4](media/videos/q1_face_rps_5rounds.mp4)
 
 ## 玩法
 
@@ -65,7 +65,18 @@ dist/Robot_skill_FaceShitoujiandaobu.rpk
 python3 scripts/render_demo.py
 ```
 
-演示固定依次展示石头、剪刀、布三个结果；真实运行使用随机选择。
+渲染 5 回合版本：
+
+```bash
+python3 scripts/render_demo.py \
+  --rounds 5 \
+  --output media/videos/q1_face_rps_5rounds.mp4 \
+  --preview docs/images/q1_face_rps_5rounds_preview.jpg
+```
+
+演示默认使用与真机相同的随机选择逻辑，每次渲染都会生成新的结果序列。
+随机种子和实际结果会写入同名 JSON；需要复现某次渲染时可追加
+`--seed <整数>`。
 
 ## 打包 RPK
 
@@ -75,8 +86,12 @@ python3 scripts/package_rpk.py
 
 ## 演示视频
 
-- 4 回合、16.32 秒
+- 5 回合、20.40 秒
 - 1280×720、25 fps
 - 包含同步中文语音，无背景音乐
-- 演示固定展示：石头 → 剪刀 → 布 → 石头
-- 真实运行时每回合均匀随机选择
+- 演示和真实运行均每回合独立、均匀随机选择
+- 当前 5 回合视频结果：布 → 石头 → 剪刀 → 剪刀 → 剪刀
+- 当前视频随机种子：`841717769`
+
+旧版 4 回合固定序列演示仍保留在
+[q1_face_rps_demo.mp4](media/videos/q1_face_rps_demo.mp4)。

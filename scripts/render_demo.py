@@ -1,10 +1,11 @@
-"""Render a three-round face-only rock-paper-scissors demo with voice."""
+"""Render a face-only rock-paper-scissors demo with voice."""
 
 from __future__ import annotations
 
 import argparse
 import json
 import math
+import secrets
 import subprocess
 import sys
 import tempfile
@@ -36,6 +37,21 @@ def parse_args() -> argparse.Namespace:
   parser.add_argument("--width", type=int, default=1280)
   parser.add_argument("--height", type=int, default=720)
   parser.add_argument("--fps", type=int, default=25)
+  parser.add_argument(
+    "--rounds",
+    type=int,
+    default=None,
+    help="Number of demo rounds; defaults to the RPK configuration.",
+  )
+  parser.add_argument(
+    "--seed",
+    type=int,
+    default=None,
+    help=(
+      "Optional random seed for reproducing a render; otherwise a fresh "
+      "seed is generated and recorded in the manifest."
+    ),
+  )
   parser.add_argument(
     "--output",
     type=Path,
@@ -182,7 +198,17 @@ def main() -> None:
       ROOT / "deploy" / "rpk" / "config" / "game.json"
     ).read_text(encoding="utf-8")
   )
-  rounds = int(config_raw["rounds"])
+  rounds = (
+    args.rounds
+    if args.rounds is not None
+    else int(config_raw["rounds"])
+  )
+  if rounds <= 0:
+    raise ValueError("--rounds must be positive")
+  random_seed = (
+    args.seed if args.seed is not None else secrets.randbits(31)
+  )
+  demo_outcomes: list[str] = []
   video_dir = ROOT / "assets" / "faces" / "videos"
   audio_path = ROOT / "assets" / "audio" / "shi_tou_jian_dao_bu.wav"
   face_videos = {
@@ -198,7 +224,7 @@ def main() -> None:
       result_hold_s=float(config_raw["result_hold_s"]),
       outcomes=tuple(config_raw["outcomes"]),
     ),
-    forced_outcomes=("rock", "scissors", "paper", "rock")[:rounds],
+    seed=random_seed,
   )
   background = stage_background(args.width, args.height)
   tick = game.start(0.0)
@@ -227,6 +253,8 @@ def main() -> None:
     current_start_s = event.time_s
     if event.kind == "announce":
       audio_starts_s.append(event.time_s)
+    elif event.kind == "reveal":
+      demo_outcomes.append(event.outcome)
 
   for event in tick.events:
     activate(event)
@@ -273,21 +301,18 @@ def main() -> None:
       duration_s,
     )
 
-  outcome_unique = []
-  for frame in preview_outcomes:
-    if len(outcome_unique) == 0 or not np.array_equal(frame, outcome_unique[-1]):
-      outcome_unique.append(frame)
   if preview_announcement is None:
     raise RuntimeError("Announcement preview frame was not captured")
-  save_preview(preview_announcement, outcome_unique[:3], args.preview)
+  save_preview(preview_announcement, preview_outcomes[:3], args.preview)
   manifest = {
     "task": "q1_face_only_shitoujiandaobu",
     "video": str(output_dir),
     "duration_s": total_frames / args.fps,
     "rounds": rounds,
+    "random_seed": random_seed,
     "audio": str(audio_path),
     "audio_starts_s": audio_starts_s,
-    "demo_outcomes": ["rock", "scissors", "paper", "rock"][:rounds],
+    "demo_outcomes": demo_outcomes,
     "face_videos": {
       key: str(video_dir / f"{key}.mp4")
       for key in ("announcement", "rock", "scissors", "paper")

@@ -1,0 +1,28 @@
+{
+  "task": "q1_face_only_shitoujiandaobu",
+  "video": "media/videos/q1_face_rps_5rounds.mp4",
+  "duration_s": 20.4,
+  "rounds": 5,
+  "random_seed": 841717769,
+  "audio": "/Users/ding/Desktop/Robot_shitoujiandaobu/assets/audio/shi_tou_jian_dao_bu.wav",
+  "audio_starts_s": [
+    0.0,
+    4.08,
+    8.16,
+    12.239999999999998,
+    16.319999999999997
+  ],
+  "demo_outcomes": [
+    "paper",
+    "rock",
+    "scissors",
+    "scissors",
+    "scissors"
+  ],
+  "face_videos": {
+    "announcement": "/Users/ding/Desktop/Robot_shitoujiandaobu/assets/faces/videos/announcement.mp4",
+    "rock": "/Users/ding/Desktop/Robot_shitoujiandaobu/assets/faces/videos/rock.mp4",
+    "scissors": "/Users/ding/Desktop/Robot_shitoujiandaobu/assets/faces/videos/scissors.mp4",
+    "paper": "/Users/ding/Desktop/Robot_shitoujiandaobu/assets/faces/videos/paper.mp4"
+  }
+}
