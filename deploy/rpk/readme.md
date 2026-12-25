@@ -6,3 +6,8 @@
 - 播报结束后从石头、剪刀、布中均匀随机选择一个结果。
 - 结果视频无限循环，直到下一回合的播报视频替换它。
 - 默认连续进行 4 回合，最后一回合结果保持在脸部屏幕上。
+
+如果 PrimeConsole/Lumina 的高级 `robot.play_emotion` 不支持自定义视频，
+RPK 会自动改用本地 ROS2 桥接服务 `127.0.0.1:58122`，调用官方
+`PlayEmotion(type="file")` 和 `PlayAudioFile`。桥接服务源码位于 RPK 的
+`media/robot/`，也可直接从项目的 `deploy/robot/` 安装。

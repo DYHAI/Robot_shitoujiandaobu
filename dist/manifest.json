@@ -1,8 +1,8 @@
 {
   "package": "Robot_skill_FaceShitoujiandaobu",
   "rpk": "/home/ding/main/Program/Robot_skill_FaceShitoujiandaobu/dist/Robot_skill_FaceShitoujiandaobu.rpk",
-  "size_bytes": 1495807,
-  "sha256": "3d80fc464722674d72db5294acb7e587fa2f7b9cc03aff0bcfec1b89da74a188",
+  "size_bytes": 1501082,
+  "sha256": "387d35e05b8c144648f2632eb4bcd490ce87771a2d9e32dfdf08cf9557b3e3d7",
   "files": [
     "cfg/pkg.yaml",
     "config/game.json",
@@ -11,6 +11,9 @@
     "media/faces/paper.mp4",
     "media/faces/rock.mp4",
     "media/faces/scissors.mp4",
+    "media/robot/README.md",
+    "media/robot/face_audio_bridge.py",
+    "media/robot/q1-face-audio-bridge.service",
     "readme.md",
     "src/main.py",
     "src/rps_game.py"

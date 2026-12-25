@@ -32,6 +32,7 @@ def add_file(
 
 def main() -> None:
   package_source = ROOT / "deploy" / "rpk"
+  bridge_source = ROOT / "deploy" / "robot"
   logic_source = ROOT / "src" / "rps_game.py"
   face_source = ROOT / "assets" / "faces" / "videos"
   audio_source = ROOT / "assets" / "audio" / "shi_tou_jian_dao_bu.wav"
@@ -71,6 +72,13 @@ def main() -> None:
         face_source / name,
         f"media/faces/{name}",
       )
+    for path in sorted(bridge_source.glob("*")):
+      if path.is_file():
+        add_file(
+          archive,
+          path,
+          f"media/robot/{path.name}",
+        )
 
   with zipfile.ZipFile(rpk_path) as archive:
     names = set(archive.namelist())
@@ -82,6 +90,9 @@ def main() -> None:
       "readme.md",
       "media/audio/shi_tou_jian_dao_bu.wav",
       *{f"media/faces/{name}" for name in required_faces},
+      "media/robot/face_audio_bridge.py",
+      "media/robot/README.md",
+      "media/robot/q1-face-audio-bridge.service",
     }
     missing = sorted(required - names)
     if missing:

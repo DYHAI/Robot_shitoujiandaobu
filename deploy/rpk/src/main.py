@@ -4,8 +4,11 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import time
+from urllib import error
+from urllib import request
 
 from rps_game import (
   FaceRockPaperScissors,
@@ -16,10 +19,32 @@ from rps_game import (
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = PACKAGE_ROOT / "config" / "game.json"
+BRIDGE_URL = os.environ.get(
+  "Q1_FACE_AUDIO_BRIDGE_URL",
+  "http://127.0.0.1:58122",
+)
 
 
 def load_config() -> dict:
   return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+
+
+def bridge_post(path: str, payload: dict) -> dict:
+  data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+  req = request.Request(
+    BRIDGE_URL + path,
+    data=data,
+    headers={"Content-Type": "application/json"},
+    method="POST",
+  )
+  try:
+    with request.urlopen(req, timeout=8.0) as response:
+      result = json.loads(response.read().decode("utf-8"))
+  except (error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
+    raise RuntimeError(f"ROS2 bridge unavailable at {BRIDGE_URL}: {exc}") from exc
+  if not isinstance(result, dict) or not result.get("ok"):
+    raise RuntimeError(f"ROS2 bridge rejected request: {result!r}")
+  return result
 
 
 def show_face(path: Path, *, loop_count: int) -> None:
@@ -67,17 +92,45 @@ def show_face(path: Path, *, loop_count: int) -> None:
     except Exception as error:  # noqa: BLE001
       errors.append(str(error))
 
+  try:
+    bridge_post(
+      "/v1/face",
+      {
+        "path": absolute,
+        "loop_count": loop_count,
+        "priority": 20,
+      },
+    )
+    return
+  except RuntimeError as bridge_error:
+    errors.append(str(bridge_error))
+
   raise RuntimeError(
-    "Q1 RPK runtime cannot play a custom face video with the available "
-    f"robot APIs for {absolute}: {errors}"
+    "Q1 RPK runtime cannot play a custom face video and the ROS2 fallback "
+    f"bridge failed for {absolute}: {errors}"
   )
 
 
 def play_audio(path: Path) -> None:
   absolute = str(path.resolve())
-  result = robot.play_audio_file(absolute)
-  if result is False:
-    raise RuntimeError(f"robot.play_audio_file rejected {absolute}")
+  errors: list[str] = []
+  try:
+    result = robot.play_audio_file(absolute)
+    if result is not False:
+      return
+    errors.append("robot.play_audio_file returned False")
+  except (AttributeError, TypeError) as exc:
+    errors.append(str(exc))
+  try:
+    bridge_post(
+      "/v1/audio",
+      {"path": absolute, "priority": 60},
+    )
+  except RuntimeError as bridge_error:
+    errors.append(str(bridge_error))
+    raise RuntimeError(
+      f"Unable to play audio {absolute}: {errors}"
+    ) from bridge_error
 
 
 def handle_event(

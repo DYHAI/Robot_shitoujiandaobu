@@ -1,0 +1,16 @@
+[Unit]
+Description=Q1 Face and Audio ROS2 HTTP Bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=run
+WorkingDirectory=/home/user/q1_face_rps_bridge
+Environment=ROS_DOMAIN_ID=0
+ExecStart=/bin/bash -lc 'source /opt/ros/humble/setup.bash && source /home/user/qyro_sdk/install/setup.bash && exec python3 /home/user/q1_face_rps_bridge/face_audio_bridge.py --host 127.0.0.1 --port 58122'
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

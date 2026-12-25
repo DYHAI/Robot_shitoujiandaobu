@@ -23,6 +23,17 @@
 
 RPK 包含随机状态机、语音、播报视频以及石头/剪刀/布结果视频。
 
+## ROS2 兼容桥接
+
+如果 RPK 的 `robot.play_emotion()` 不支持直接播放自定义 MP4，项目会自动
+回退到 `127.0.0.1:58122` 的本地桥接服务，由它调用官方 ROS2：
+
+- `/aimdk_5Fmsgs/srv/PlayEmotion`，`type="file"`
+- `/aimdk_5Fmsgs/srv/PlayAudioFile`
+
+桥接源码和安装说明：
+[deploy/robot/README.md](deploy/robot/README.md)
+
 ## 目录
 
 ```text

@@ -19,4 +19,10 @@
     "paper": 0
   },
   "control_hz": 50
+  ,
+  "bridge": {
+    "url": "http://127.0.0.1:58122",
+    "prefer_robot_object": true,
+    "fallback_to_ros2_bridge": true
+  }
 }
