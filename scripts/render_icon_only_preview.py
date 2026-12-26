@@ -163,13 +163,6 @@ def paste_icon(
   canvas.alpha_composite(icon, (x, y))
 
 
-def render_announcement(active: str) -> Image.Image:
-  canvas = background(ACCENTS[active])
-  # Announcement and final-result icons use the exact same visual treatment.
-  paste_icon(canvas, active, (400, 240), 390)
-  return canvas.convert("RGB")
-
-
 def render_final(kind: str) -> Image.Image:
   canvas = background(ACCENTS[kind])
   paste_icon(canvas, kind, (400, 240), 390)
@@ -181,34 +174,27 @@ def save_preview(frames: list[Image.Image]) -> None:
   gap = 6
   sheet = Image.new(
     "RGB",
-    (tile_w * 3 + gap * 2, tile_h * 2 + gap),
+    (tile_w * 3 + gap * 2, tile_h),
     (20, 20, 20),
   )
   for index, frame in enumerate(frames):
     tile = frame.resize((tile_w, tile_h), Image.Resampling.LANCZOS)
     x = (index % 3) * (tile_w + gap)
-    y = (index // 3) * (tile_h + gap)
-    sheet.paste(tile, (x, y))
+    sheet.paste(tile, (x, 0))
   SHEET_PATH.parent.mkdir(parents=True, exist_ok=True)
   sheet.save(SHEET_PATH, quality=95, subsampling=0)
 
 
 def main() -> None:
   OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-  announcement_frames = []
   final_frames = []
   for outcome in OUTCOMES:
-    announcement = render_announcement(outcome)
-    announcement_path = OUTPUT_DIR / f"announcement_{outcome}.png"
-    announcement.save(announcement_path)
-    announcement_frames.append(announcement)
-
     final = render_final(outcome)
     final_path = OUTPUT_DIR / f"final_{outcome}.png"
     final.save(final_path)
     final_frames.append(final)
 
-  save_preview(announcement_frames + final_frames)
+  save_preview(final_frames)
   print(f"[OK] Preview sheet: {SHEET_PATH}")
   print(f"[OK] Full-size frames: {OUTPUT_DIR}")
 

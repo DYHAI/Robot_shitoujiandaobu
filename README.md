@@ -11,10 +11,10 @@
 ## 玩法
 
 1. 开场语音播放“小朋友，我们来玩游戏吧”，此时脸部屏幕保持纯黑。
-2. 开场和播报使用相同音色与语速；随后同步播报“石头、剪刀、布”，屏幕依次只显示石头、剪刀、布图标。
-3. 播报图标和最终结果图标使用相同的大小、颜色和居中样式。
-4. 播报结束后，机器人从石头、剪刀、布中均匀随机产生一个结果。
-5. 结果图标无限循环保持，下一回合一到就被新的播报图标替换。
+2. 开场和播报使用相同音色与语速；每回合播报“石头、剪刀、布”时保持上一帧出拳。
+3. 第一回合播报期间保持黑屏；第二回合起，播报期间继续显示上一轮结果图标。
+4. 每次播报结束后，机器人从石头、剪刀、布中均匀随机产生一个新结果并切换图标。
+5. 结果图标持续保持，直到下一回合播报结束被新结果替换。
 6. 每次启动默认连续进行 **4 回合**，最后一回合结果保持在屏幕上。
 
 全程不调用手臂或腿部动作。
@@ -23,7 +23,7 @@
 
 [Robot_skill_FaceShitoujiandaobu.rpk](dist/Robot_skill_FaceShitoujiandaobu.rpk)
 
-RPK 包含随机状态机、开场和播报语音、纯黑开场视频、图标播报视频以及石头/剪刀/布结果视频。
+RPK 包含随机状态机、开场和播报语音、纯黑开场视频以及石头/剪刀/布结果视频。
 
 ## ROS2 兼容桥接
 
@@ -45,7 +45,6 @@ assets/faces/rock.png
 assets/faces/scissors.png
 assets/faces/paper.png
 assets/faces/videos/intro.mp4
-assets/faces/videos/announcement.mp4
 assets/faces/videos/rock.mp4
 assets/faces/videos/scissors.mp4
 assets/faces/videos/paper.mp4

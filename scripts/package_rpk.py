@@ -45,7 +45,6 @@ def main() -> None:
 
   required_faces = (
     "intro.mp4",
-    "announcement.mp4",
     "rock.mp4",
     "scissors.mp4",
     "paper.mp4",

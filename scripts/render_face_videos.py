@@ -11,7 +11,6 @@ import numpy as np
 
 from render_icon_only_preview import (
   OUTCOMES,
-  render_announcement,
   render_final,
 )
 
@@ -68,20 +67,6 @@ def main() -> None:
     intro_path = output_dir / "intro.mp4"
     write_video(intro_path, [intro_frame] * intro_count, args.fps)
     print(f"[OK] {intro_path} ({intro_count} frames)")
-
-  announcement_count = int(
-    round(float(config["announcement_duration_s"]) * args.fps)
-  )
-  announcement_frames: list[np.ndarray] = []
-  for index in range(announcement_count):
-    progress = index / max(announcement_count - 1, 1)
-    active_index = min(2, int(progress * 3.0))
-    image = render_announcement(OUTCOMES[active_index])
-    announcement_frames.append(np.asarray(image, dtype=np.uint8))
-
-  announcement_path = output_dir / "announcement.mp4"
-  write_video(announcement_path, announcement_frames, args.fps)
-  print(f"[OK] {announcement_path} ({len(announcement_frames)} frames)")
 
   result_count = int(round(2.0 * args.fps))
   for outcome in OUTCOMES:

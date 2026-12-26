@@ -225,7 +225,7 @@ def main() -> None:
   )
   face_videos = {
     key: load_frames(video_dir / f"{key}.mp4")
-    for key in ("announcement", "rock", "scissors", "paper")
+    for key in ("rock", "scissors", "paper")
   }
   game = FaceRockPaperScissors(
     RpsGameConfig(
@@ -260,20 +260,23 @@ def main() -> None:
     audio_tracks.append((intro_audio_path, 0.0, 1.15))
   preview_outcomes: list[np.ndarray] = []
   preview_announcement: np.ndarray | None = None
-  current_frames: list[np.ndarray] = []
+  current_frames: list[np.ndarray] = intro_frames
+  if not current_frames:
+    current_frames = [np.zeros((480, 800, 3), dtype=np.uint8)]
   current_start_s = 0.0
-  current_key = ""
+  current_key = "intro"
 
   def activate(event) -> None:
     nonlocal current_frames, current_start_s, current_key
-    current_key = event.face_key
-    current_frames = face_videos[current_key]
-    current_start_s = intro_duration_s + event.time_s
     if event.kind == "announce":
+      # Keep the previous outcome (or the black intro on round one).
       start_s = intro_duration_s + event.time_s
       round_audio_starts_s.append(start_s)
       audio_tracks.append((audio_path, start_s, 1.2))
     elif event.kind == "reveal":
+      current_key = event.face_key
+      current_frames = face_videos[current_key]
+      current_start_s = intro_duration_s + event.time_s
       demo_outcomes.append(event.outcome)
 
   for event in tick.events:
@@ -309,8 +312,11 @@ def main() -> None:
           raw_face = current_frames[local]
         frame = compose_stage(raw_face, background)
         writer.append_data(frame)
-        if current_key == "announcement" and local == int(
-          len(current_frames) * 0.82
+        game_now_s = now_s - intro_duration_s
+        if (
+          preview_announcement is None
+          and game_now_s >= game.config.announcement_duration_s * 0.5
+          and game_now_s < game.config.announcement_duration_s
         ):
           preview_announcement = raw_face.copy()
         if current_key in ("rock", "scissors", "paper") and local == len(
@@ -345,7 +351,7 @@ def main() -> None:
     "demo_outcomes": demo_outcomes,
     "face_videos": {
       key: str(video_dir / f"{key}.mp4")
-      for key in ("announcement", "rock", "scissors", "paper")
+      for key in ("rock", "scissors", "paper")
     },
   }
   output_dir.with_suffix(".json").write_text(

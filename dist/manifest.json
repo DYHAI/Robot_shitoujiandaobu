@@ -1,15 +1,14 @@
 {
   "package": "Robot_skill_FaceShitoujiandaobu",
   "rpk": "/Users/ding/Desktop/Robot_shitoujiandaobu/dist/Robot_skill_FaceShitoujiandaobu.rpk",
-  "size_bytes": 220967,
-  "sha256": "043f1f937e13397300e05dbd40f251e34267d2e31653bcc8a18b06dd991ce5b6",
+  "size_bytes": 195986,
+  "sha256": "28accbc5fb2ae799bdb33d0fb8e168564a46e35a00f558cef8553118d134424d",
   "files": [
     "cfg/pkg.yaml",
     "config/game.json",
     "main.py",
     "media/audio/shi_tou_jian_dao_bu.wav",
     "media/audio/xiaopengyou_lai_wan_youxi_ba.wav",
-    "media/faces/announcement.mp4",
     "media/faces/intro.mp4",
     "media/faces/paper.mp4",
     "media/faces/rock.mp4",

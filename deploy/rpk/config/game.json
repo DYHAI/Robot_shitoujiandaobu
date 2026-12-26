@@ -13,13 +13,11 @@
     "shi_tou_jian_dao_bu": "media/audio/shi_tou_jian_dao_bu.wav"
   },
   "face_video_files": {
-    "announcement": "media/faces/announcement.mp4",
     "rock": "media/faces/rock.mp4",
     "scissors": "media/faces/scissors.mp4",
     "paper": "media/faces/paper.mp4"
   },
   "face_loop_counts": {
-    "announcement": 1,
     "rock": 0,
     "scissors": 0,
     "paper": 0

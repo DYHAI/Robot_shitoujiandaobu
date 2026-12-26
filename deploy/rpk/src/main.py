@@ -142,15 +142,23 @@ def handle_event(
   event: RpsEvent,
   config: dict,
 ) -> None:
-  face_path = PACKAGE_ROOT / config["face_video_files"][event.face_key]
-  show_face(
-    face_path,
-    loop_count=int(config["face_loop_counts"][event.face_key]),
-  )
-  if event.kind == "announce" and event.audio_key is not None:
+  if event.kind == "announce":
+    # Keep the previous outcome (or the black intro on round one) on screen.
+    if event.audio_key is None:
+      raise RuntimeError("Announcement event is missing its audio key")
     audio_path = PACKAGE_ROOT / config["audio_files"][event.audio_key]
     play_audio(audio_path)
+    print(
+      f"RPS_ANNOUNCE round={event.round_index} "
+      "keep_previous_face=true",
+      flush=True,
+    )
   elif event.kind == "reveal":
+    face_path = PACKAGE_ROOT / config["face_video_files"][event.face_key]
+    show_face(
+      face_path,
+      loop_count=int(config["face_loop_counts"][event.face_key]),
+    )
     print(
       f"RPS_REVEAL round={event.round_index} "
       f"outcome={event.outcome} freeze_face=loop_forever",
@@ -164,7 +172,7 @@ def play_intro(config: dict) -> None:
     return
   show_face(
     PACKAGE_ROOT / intro["video"],
-    loop_count=1,
+    loop_count=0,
   )
   play_audio(PACKAGE_ROOT / intro["audio"])
   time.sleep(float(intro["duration_s"]))
