@@ -1,26 +1,26 @@
 {
   "task": "q1_face_only_shitoujiandaobu",
   "video": "media/videos/q1_face_rps_5rounds.mp4",
-  "duration_s": 23.4,
+  "duration_s": 22.88,
   "rounds": 5,
   "random_seed": 52,
-  "intro_duration_s": 3.0,
+  "intro_duration_s": 2.48,
   "intro_audio": "/Users/ding/Desktop/Robot_shitoujiandaobu/assets/audio/xiaopengyou_lai_wan_youxi_ba.wav",
   "audio": "/Users/ding/Desktop/Robot_shitoujiandaobu/assets/audio/shi_tou_jian_dao_bu.wav",
   "audio_starts_s": [
     0.0,
-    3.0,
-    7.08,
-    11.16,
-    15.239999999999998,
-    19.319999999999997
+    2.48,
+    6.5600000000000005,
+    10.64,
+    14.719999999999999,
+    18.799999999999997
   ],
   "round_audio_starts_s": [
-    3.0,
-    7.08,
-    11.16,
-    15.239999999999998,
-    19.319999999999997
+    2.48,
+    6.5600000000000005,
+    10.64,
+    14.719999999999999,
+    18.799999999999997
   ],
   "demo_outcomes": [
     "scissors",
