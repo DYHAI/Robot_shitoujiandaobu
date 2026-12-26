@@ -36,11 +36,15 @@ def main() -> None:
   logic_source = ROOT / "src" / "rps_game.py"
   face_source = ROOT / "assets" / "faces" / "videos"
   audio_source = ROOT / "assets" / "audio" / "shi_tou_jian_dao_bu.wav"
+  intro_audio_source = (
+    ROOT / "assets" / "audio" / "xiaopengyou_lai_wan_youxi_ba.wav"
+  )
   dist = ROOT / "dist"
   dist.mkdir(parents=True, exist_ok=True)
   rpk_path = dist / "Robot_skill_FaceShitoujiandaobu.rpk"
 
   required_faces = (
+    "intro.mp4",
     "announcement.mp4",
     "rock.mp4",
     "scissors.mp4",
@@ -70,6 +74,11 @@ def main() -> None:
       audio_source,
       "media/audio/shi_tou_jian_dao_bu.wav",
     )
+    add_file(
+      archive,
+      intro_audio_source,
+      "media/audio/xiaopengyou_lai_wan_youxi_ba.wav",
+    )
     for name in required_faces:
       add_file(
         archive,
@@ -94,6 +103,7 @@ def main() -> None:
       "src/main.py",
       "src/rps_game.py",
       "readme.md",
+      "media/audio/xiaopengyou_lai_wan_youxi_ba.wav",
       "media/audio/shi_tou_jian_dao_bu.wav",
       *{f"media/faces/{name}" for name in required_faces},
       "media/robot/face_audio_bridge.py",

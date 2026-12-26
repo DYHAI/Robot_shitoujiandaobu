@@ -3,6 +3,12 @@
   "announcement_duration_s": 1.88,
   "result_hold_s": 2.2,
   "outcomes": ["rock", "scissors", "paper"],
+  "intro": {
+    "text": "小朋友，我们来玩游戏吧。",
+    "audio": "media/audio/xiaopengyou_lai_wan_youxi_ba.wav",
+    "video": "media/faces/intro.mp4",
+    "duration_s": 3.0
+  },
   "audio_files": {
     "shi_tou_jian_dao_bu": "media/audio/shi_tou_jian_dao_bu.wav"
   },
@@ -18,8 +24,7 @@
     "scissors": 0,
     "paper": 0
   },
-  "control_hz": 50
-  ,
+  "control_hz": 50,
   "bridge": {
     "url": "http://127.0.0.1:58122",
     "prefer_robot_object": true,

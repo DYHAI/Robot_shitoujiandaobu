@@ -158,6 +158,19 @@ def handle_event(
     )
 
 
+def play_intro(config: dict) -> None:
+  intro = config.get("intro")
+  if not intro:
+    return
+  show_face(
+    PACKAGE_ROOT / intro["video"],
+    loop_count=1,
+  )
+  play_audio(PACKAGE_ROOT / intro["audio"])
+  time.sleep(float(intro["duration_s"]))
+  print("RPS_INTRO_DONE", flush=True)
+
+
 def main() -> int:
   raw = load_config()
   config = RpsGameConfig(
@@ -166,6 +179,7 @@ def main() -> int:
     result_hold_s=float(raw["result_hold_s"]),
     outcomes=tuple(raw["outcomes"]),
   )
+  play_intro(raw)
   game = FaceRockPaperScissors(config)
   control_period_s = 1.0 / float(raw.get("control_hz", 50))
   start_time = time.monotonic()

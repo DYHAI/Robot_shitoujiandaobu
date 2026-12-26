@@ -127,21 +127,21 @@ def compose_stage(
 def mix_audio(
   silent: Path,
   output: Path,
-  audio: Path,
-  starts_s: list[float],
+  tracks: list[tuple[Path, float, float]],
   duration_s: float,
 ) -> None:
   inputs = ["-i", str(silent)]
   chains = []
-  for index, start_s in enumerate(starts_s, start=1):
+  for index, (audio, start_s, volume) in enumerate(tracks, start=1):
     inputs.extend(["-i", str(audio)])
     delay_ms = int(round(start_s * 1000.0))
     chains.append(
-      f"[{index}:a]adelay={delay_ms}|{delay_ms},volume=1.2[a{index}]"
+      f"[{index}:a]adelay={delay_ms}|{delay_ms},"
+      f"volume={volume:.3f}[a{index}]"
     )
-  mix = "".join(f"[a{index}]" for index in range(1, len(starts_s) + 1))
+  mix = "".join(f"[a{index}]" for index in range(1, len(tracks) + 1))
   chains.append(
-    f"{mix}amix=inputs={len(starts_s)}:duration=longest:normalize=0,"
+    f"{mix}amix=inputs={len(tracks)}:duration=longest:normalize=0,"
     f"alimiter=limit=0.95,apad=whole_dur={duration_s:.6f},"
     f"atrim=0:{duration_s:.6f}[aout]"
   )
@@ -211,6 +211,18 @@ def main() -> None:
   demo_outcomes: list[str] = []
   video_dir = ROOT / "assets" / "faces" / "videos"
   audio_path = ROOT / "assets" / "audio" / "shi_tou_jian_dao_bu.wav"
+  intro = config_raw.get("intro") or {}
+  intro_duration_s = float(intro.get("duration_s", 0.0))
+  intro_audio_path = (
+    ROOT / "assets" / "audio" / Path(intro["audio"]).name
+    if intro.get("audio")
+    else None
+  )
+  intro_frames = (
+    load_frames(video_dir / Path(intro["video"]).name)
+    if intro.get("video")
+    else []
+  )
   face_videos = {
     key: load_frames(video_dir / f"{key}.mp4")
     for key in ("announcement", "rock", "scissors", "paper")
@@ -231,15 +243,21 @@ def main() -> None:
   now_s = 0.0
   total_frames = int(
     round(
-      rounds
-      * (
-        game.config.announcement_duration_s
-        + game.config.result_hold_s
+      (
+        intro_duration_s
+        + rounds
+        * (
+          game.config.announcement_duration_s
+          + game.config.result_hold_s
+        )
       )
       * args.fps
     )
   )
-  audio_starts_s: list[float] = []
+  audio_tracks: list[tuple[Path, float, float]] = []
+  round_audio_starts_s: list[float] = []
+  if intro_audio_path is not None:
+    audio_tracks.append((intro_audio_path, 0.0, 1.15))
   preview_outcomes: list[np.ndarray] = []
   preview_announcement: np.ndarray | None = None
   current_frames: list[np.ndarray] = []
@@ -250,9 +268,11 @@ def main() -> None:
     nonlocal current_frames, current_start_s, current_key
     current_key = event.face_key
     current_frames = face_videos[current_key]
-    current_start_s = event.time_s
+    current_start_s = intro_duration_s + event.time_s
     if event.kind == "announce":
-      audio_starts_s.append(event.time_s)
+      start_s = intro_duration_s + event.time_s
+      round_audio_starts_s.append(start_s)
+      audio_tracks.append((audio_path, start_s, 1.2))
     elif event.kind == "reveal":
       demo_outcomes.append(event.outcome)
 
@@ -273,12 +293,20 @@ def main() -> None:
     try:
       for frame_index in range(total_frames):
         now_s = frame_index / args.fps
-        tick = game.tick(now_s)
-        for event in tick.events:
-          activate(event)
-        local = int(round((now_s - current_start_s) * args.fps))
-        local = min(max(local, 0), len(current_frames) - 1)
-        raw_face = current_frames[local]
+        if now_s < intro_duration_s:
+          local = min(
+            int(round(now_s * args.fps)),
+            len(intro_frames) - 1,
+          )
+          raw_face = intro_frames[local]
+        else:
+          game_now_s = now_s - intro_duration_s
+          tick = game.tick(game_now_s)
+          for event in tick.events:
+            activate(event)
+          local = int(round((now_s - current_start_s) * args.fps))
+          local = min(max(local, 0), len(current_frames) - 1)
+          raw_face = current_frames[local]
         frame = compose_stage(raw_face, background)
         writer.append_data(frame)
         if current_key == "announcement" and local == int(
@@ -296,8 +324,7 @@ def main() -> None:
     mix_audio(
       silent_path,
       output_dir,
-      audio_path,
-      audio_starts_s,
+      audio_tracks,
       duration_s,
     )
 
@@ -310,8 +337,11 @@ def main() -> None:
     "duration_s": total_frames / args.fps,
     "rounds": rounds,
     "random_seed": random_seed,
+    "intro_duration_s": intro_duration_s,
+    "intro_audio": str(intro_audio_path) if intro_audio_path else None,
     "audio": str(audio_path),
-    "audio_starts_s": audio_starts_s,
+    "audio_starts_s": [track[1] for track in audio_tracks],
+    "round_audio_starts_s": round_audio_starts_s,
     "demo_outcomes": demo_outcomes,
     "face_videos": {
       key: str(video_dir / f"{key}.mp4")
