@@ -60,6 +60,10 @@ def main() -> None:
           path,
           path.relative_to(package_source).as_posix(),
         )
+    # Lumina discovers and runs main.py from the package root. Keep the
+    # src/ copies as compatibility aliases for tools that inspect that layout.
+    add_file(archive, package_source / "src" / "main.py", "main.py")
+    add_file(archive, logic_source, "rps_game.py")
     add_file(archive, logic_source, "src/rps_game.py")
     add_file(
       archive,
@@ -85,6 +89,8 @@ def main() -> None:
     required = {
       "cfg/pkg.yaml",
       "config/game.json",
+      "main.py",
+      "rps_game.py",
       "src/main.py",
       "src/rps_game.py",
       "readme.md",

@@ -6,9 +6,14 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import sys
 import time
 from urllib import error
 from urllib import request
+
+_ENTRY_DIR = Path(__file__).resolve().parent
+if str(_ENTRY_DIR) not in sys.path:
+  sys.path.insert(0, str(_ENTRY_DIR))
 
 from rps_game import (
   FaceRockPaperScissors,
@@ -17,7 +22,7 @@ from rps_game import (
 )
 
 
-PACKAGE_ROOT = Path(__file__).resolve().parents[1]
+PACKAGE_ROOT = _ENTRY_DIR.parent if _ENTRY_DIR.name == "src" else _ENTRY_DIR
 CONFIG_PATH = PACKAGE_ROOT / "config" / "game.json"
 BRIDGE_URL = os.environ.get(
   "Q1_FACE_AUDIO_BRIDGE_URL",
@@ -54,18 +59,18 @@ def show_face(path: Path, *, loop_count: int) -> None:
 
   attempts = (
     lambda: robot.play_emotion(
-      type="file",
       emotion_ids=[],
       file_paths=[absolute],
       priority=20,
       loop_count=loop_count,
+      play_type="file",
     ),
     lambda: robot.play_emotion(
       emotion_ids=[],
       file_paths=[absolute],
-      type="file",
       priority=20,
       loop_count=loop_count,
+      type="file",
     ),
   )
   for call in attempts:
@@ -180,4 +185,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-  raise SystemExit(main())
+  main()

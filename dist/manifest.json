@@ -1,11 +1,12 @@
 {
   "package": "Robot_skill_FaceShitoujiandaobu",
-  "rpk": "/home/ding/main/Program/Robot_skill_FaceShitoujiandaobu/dist/Robot_skill_FaceShitoujiandaobu.rpk",
-  "size_bytes": 1501082,
-  "sha256": "387d35e05b8c144648f2632eb4bcd490ce87771a2d9e32dfdf08cf9557b3e3d7",
+  "rpk": "/Users/ding/Desktop/Robot_shitoujiandaobu/dist/Robot_skill_FaceShitoujiandaobu.rpk",
+  "size_bytes": 1504677,
+  "sha256": "1260d0453869221608c2a1dff9705a4a590c0e87a7fd6a4b48ac41e0f8dca9d0",
   "files": [
     "cfg/pkg.yaml",
     "config/game.json",
+    "main.py",
     "media/audio/shi_tou_jian_dao_bu.wav",
     "media/faces/announcement.mp4",
     "media/faces/paper.mp4",
@@ -15,6 +16,7 @@
     "media/robot/face_audio_bridge.py",
     "media/robot/q1-face-audio-bridge.service",
     "readme.md",
+    "rps_game.py",
     "src/main.py",
     "src/rps_game.py"
   ]
