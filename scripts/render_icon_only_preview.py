@@ -164,8 +164,31 @@ def paste_icon(
 
 
 def render_final(kind: str) -> Image.Image:
+  # Scale each icon independently to the largest size that fits the Q1 face
+  # without distortion or clipping. Keep a small 12 px safe margin.
+  source = render_icon(kind, 1000)
+  bbox = source.getchannel("A").getbbox()
+  if bbox is None:
+    raise RuntimeError(f"icon {kind!r} rendered empty")
+  cropped = source.crop(bbox)
+  max_width = WIDTH - 24
+  max_height = HEIGHT - 24
+  scale = min(max_width / cropped.width, max_height / cropped.height)
+  fitted = cropped.resize(
+    (
+      max(1, round(cropped.width * scale)),
+      max(1, round(cropped.height * scale)),
+    ),
+    Image.Resampling.LANCZOS,
+  )
   canvas = background(ACCENTS[kind])
-  paste_icon(canvas, kind, (400, 240), 390)
+  canvas.alpha_composite(
+    fitted,
+    (
+      (WIDTH - fitted.width) // 2,
+      (HEIGHT - fitted.height) // 2,
+    ),
+  )
   return canvas.convert("RGB")
 
 

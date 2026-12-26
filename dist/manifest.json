@@ -1,8 +1,8 @@
 {
   "package": "Robot_skill_FaceShitoujiandaobu",
   "rpk": "/Users/ding/Desktop/Robot_shitoujiandaobu/dist/Robot_skill_FaceShitoujiandaobu.rpk",
-  "size_bytes": 195986,
-  "sha256": "28accbc5fb2ae799bdb33d0fb8e168564a46e35a00f558cef8553118d134424d",
+  "size_bytes": 216470,
+  "sha256": "9e57b7e0af0da85dccbe317e5151abdabbc185f3527cf9f7b7f964d9bdf211a7",
   "files": [
     "cfg/pkg.yaml",
     "config/game.json",
